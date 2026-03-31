@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brawn & Fox — Georgia Collection Performance Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0a; font-family: 'Inter', sans-serif; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } = Recharts;
+
+    const revenueData = [
+      { day: "Mar 24", revenue: 522, orders: 13, label: "Email blast", fill: "#4CAF50" },
+      { day: "Mar 25", revenue: 311, orders: 6, label: "Email delivery", fill: "#43A047" },
+      { day: "Mar 26", revenue: 105, orders: 3, label: "Organic tail", fill: "#388E3C" },
+      { day: "Mar 27", revenue: 301, orders: 7, label: "Email + Google", fill: "#43A047" },
+      { day: "Mar 28", revenue: 334, orders: 7, label: "Multi-channel", fill: "#43A047" },
+      { day: "Mar 29", revenue: 448, orders: 10, label: "Pre-ad momentum", fill: "#4CAF50" },
+      { day: "Mar 30", revenue: 598, orders: 7, label: "Ads launch", fill: "#D4A017" },
+      { day: "Mar 31", revenue: 330, orders: 7, label: "Ads + Google + IG", fill: "#5DADE2" },
+    ];
+
+    const cumulativeData = revenueData.reduce((acc, d, i) => {
+      const prev = i > 0 ? acc[i - 1].cumulative : 0;
+      acc.push({ ...d, cumulative: prev + d.revenue });
+      return acc;
+    }, []);
+
+    const channelData = [
+      { name: "Email", value: 2048, color: "#4CAF50", orders: 48 },
+      { name: "Google Shopping", value: 184, color: "#5DADE2", orders: 3 },
+      { name: "Other/IG Organic", value: 176, color: "#7E57C2", orders: 5 },
+      { name: "Meta Ads (Georgia)", value: 171, color: "#D4A017", orders: 4 },
+      { name: "Other Meta", value: 103, color: "#78909C", orders: 2 },
+    ];
+
+    const productData = [
+      { name: "Azalea White", units: 33, pct: 55, revenue: 990 },
+      { name: "Peach Sky", units: 13, pct: 22, revenue: 390 },
+      { name: "Outline Camo", units: 3, pct: 5, revenue: 90 },
+      { name: "Peach Rope", units: 3, pct: 5, revenue: 90 },
+      { name: "Azalea Blue", units: 2, pct: 3, revenue: 60 },
+      { name: "Outline Blue", units: 2, pct: 3, revenue: 60 },
+      { name: "Azalea Camo", units: 2, pct: 3, revenue: 60 },
+      { name: "Peach Camo", units: 1, pct: 2, revenue: 30 },
+      { name: "Azalea Tee", units: 1, pct: 2, revenue: 32 },
+    ];
+
+    const adComparison = [
+      { name: "The Drop", spend: 44.38, impressions: 3316, ctr: 2.65, purchases: 3, roas: 3.0, pctSpend: 83 },
+      { name: "Construction", spend: 7.05, impressions: 431, ctr: 2.78, purchases: 1, roas: 0, pctSpend: 13 },
+      { name: "Spring Golf", spend: 2.08, impressions: 78, ctr: 2.56, purchases: 0, roas: 0, pctSpend: 4 },
+    ];
+
+    const funnelData = [
+      { name: "Impressions", value: 3825, fill: "#1a3a5a" },
+      { name: "Landing Page", value: 63, fill: "#2d5016" },
+      { name: "View Content", value: 62, fill: "#2d6016" },
+      { name: "Add to Cart", value: 9, fill: "#7a6a0a" },
+      { name: "Checkout", value: 5, fill: "#8a7a0a" },
+      { name: "Purchase", value: 4, fill: "#4CAF50" },
+    ];
+
+    const improvementData = [
+      { metric: "CTR", old: 1.53, now: 2.67, unit: "%", change: "+74%", better: "higher" },
+      { metric: "CPC", old: 0.76, now: 0.52, unit: "$", change: "\u221232%", better: "lower" },
+      { metric: "CPA", old: 29.74, now: 13.38, unit: "$", change: "\u221255%", better: "lower" },
+      { metric: "ROAS", old: 1.44, now: 3.20, unit: "x", change: "+122%", better: "higher" },
+    ];
+
+    const attributionOrders = [
+      { id: "#5277", name: "Phillip Ulibarri", rev: "$59.90", product: "Azalea White + Caddy Kit", source: "Georgia Ad", detail: "The Drop / Instagram", type: "ad" },
+      { id: "#5278", name: "Michael Sullivan", rev: "$34.90", product: "Peach Camo", source: "Georgia Ad", detail: "Facebook", type: "ad" },
+      { id: "#5281", name: "Shawn Stewart", rev: "$38.13", product: "Azalea White", source: "Georgia Ad", detail: "The Drop / Instagram", type: "ad" },
+      { id: "#5285", name: "Will Peffen", rev: "$38.13", product: "Axis BF (cross-collection)", source: "Georgia Ad", detail: "Construction \u2014 MISSED BY META", type: "ad" },
+      { id: "#5275", name: "Edward Kassinger", rev: "$300.00", product: "Azalea White \u00d710", source: "Klaviyo Email", detail: "UTM confirmed", type: "email" },
+      { id: "#5274", name: "Mario Bayona", rev: "$38.13", product: "Azalea White", source: "Other Meta", detail: "Pre-launch campaign", type: "other" },
+      { id: "#5276", name: "David DeGood", rev: "$64.90", product: "TN Black + Azalea White", source: "Other Meta", detail: "Different campaign", type: "other" },
+      { id: "#5279", name: "Tim Hinchliffe", rev: "$28.90", product: "Azalea White", source: "Google Shopping", detail: "WELCOME-TIM20", type: "other" },
+      { id: "#5280", name: "Anthony Allen", rev: "$34.90", product: "Azalea White", source: "Google Shopping", detail: "Georgia resident", type: "other" },
+      { id: "#5282", name: "Daulton Butler", rev: "$34.90", product: "Fox Snow Camo 5", source: "IG Organic", detail: "Link in bio", type: "other" },
+      { id: "#5283", name: "Nathaniel Aushwitz", rev: "$120.00", product: "Tennessee \u00d74", source: "Google Shopping", detail: "", type: "other" },
+      { id: "#5284", name: "Sean Updegrave", rev: "$34.90", product: "Axis Arrow", source: "IG Organic", detail: "", type: "other" },
+    ];
+
+    function AnimatedNumber({ value, prefix = "", suffix = "", decimals = 0 }) {
+      const [display, setDisplay] = useState(0);
+      useEffect(() => {
+        let start = 0;
+        const end = parseFloat(value);
+        const duration = 1200;
+        const step = end / (duration / 16);
+        const timer = setInterval(() => {
+          start += step;
+          if (start >= end) { setDisplay(end); clearInterval(timer); }
+          else setDisplay(start);
+        }, 16);
+        return () => clearInterval(timer);
+      }, [value]);
+      return <>{prefix}{display.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}{suffix}</>;
+    }
+
+    function MetricCard({ value, label, sub, color = "#fff", prefix = "", suffix = "", decimals = 0 }) {
+      return (
+        <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 16px", textAlign: "center", flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 32, fontWeight: 800, color, lineHeight: 1.1 }}>
+            <AnimatedNumber value={value} prefix={prefix} suffix={suffix} decimals={decimals} />
+          </div>
+          <div style={{ fontSize: 12, color: "#666", marginTop: 6, fontWeight: 500 }}>{label}</div>
+          {sub && <div style={{ fontSize: 11, color: color === "#fff" ? "#555" : color, marginTop: 4, fontWeight: 600 }}>{sub}</div>}
+        </div>
+      );
+    }
+
+    function InsightBox({ title, children, type = "green" }) {
+      const colors = { green: { bg: "#0d1a0a", border: "#2d5016", accent: "#4CAF50" }, gold: { bg: "#1a1408", border: "#4a3a0a", accent: "#D4A017" }, red: { bg: "#1a0f0f", border: "#4a1a1a", accent: "#e57373" } };
+      const c = colors[type];
+      return (
+        <div style={{ background: c.bg, border: "1px solid " + c.border, borderLeft: "4px solid " + c.accent, borderRadius: 8, padding: "16px 20px", margin: "16px 0" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: c.accent, marginBottom: 6, letterSpacing: "0.03em" }}>{title}</div>
+          <div style={{ fontSize: 14, color: "#999", lineHeight: 1.6 }}>{children}</div>
+        </div>
+      );
+    }
+
+    function SectionTitle({ icon, title }) {
+      return (
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#6b8f4a", marginBottom: 16, paddingBottom: 8, borderBottom: "1px solid #1a1a1a", marginTop: 48 }}>
+          {icon && <span style={{ marginRight: 8 }}>{icon}</span>}{title}
+        </div>
+      );
+    }
+
+    const CustomTooltip = ({ active, payload, label }) => {
+      if (!active || !payload?.length) return null;
+      return (
+        <div style={{ background: "#1a1a1a", border: "1px solid #333", borderRadius: 8, padding: "10px 14px", fontSize: 13 }}>
+          <div style={{ color: "#fff", fontWeight: 700, marginBottom: 4 }}>{label}</div>
+          {payload.map((p, i) => (
+            <div key={i} style={{ color: p.color || "#999" }}>{p.name}: {typeof p.value === "number" && p.name?.includes("evenue") ? "$" + p.value.toLocaleString() : p.value?.toLocaleString()}</div>
+          ))}
+        </div>
+      );
+    };
+
+    function Dashboard() {
+      const [activeSection, setActiveSection] = useState("all");
+
+      return (
+        <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: "#0a0a0a", color: "#e0e0e0", minHeight: "100vh", padding: "0 0 60px" }}>
+          <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px" }}>
+
+            {/* HEADER */}
+            <div style={{ textAlign: "center", padding: "48px 0 36px", borderBottom: "1px solid #1a1a1a" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.3em", color: "#6b8f4a", marginBottom: 10 }}>BRAWN & FOX</div>
+              <h1 style={{ fontSize: 38, fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.1 }}>Georgia Collection</h1>
+              <div style={{ fontSize: 18, color: "#666", marginTop: 6 }}>Launch Performance Report — Week 1</div>
+              <div style={{ fontSize: 12, color: "#444", marginTop: 14 }}>March 24 – 31, 2026 · 7 Days · Prepared March 31, 2026</div>
+              <div style={{ display: "inline-block", background: "#0d1a0a", border: "1px solid #2d5016", borderRadius: 20, padding: "4px 16px", marginTop: 14, fontSize: 12, fontWeight: 700, color: "#4CAF50" }}>
+                ● CAMPAIGN ACTIVE — Ads through April 12
+              </div>
+            </div>
+
+            {/* AT A GLANCE */}
+            <SectionTitle icon="📊" title="Overview" />
+            <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
+              <MetricCard value={2978} label="Total Revenue" prefix="$" color="#4CAF50" />
+              <MetricCard value={60} label="Orders" />
+              <MetricCard value={60} label="Georgia Units" />
+              <MetricCard value={49.63} label="Avg Order Value" prefix="$" decimals={2} />
+            </div>
+            <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
+              <MetricCard value={55.6} label="Combined ROAS" suffix="x" color="#4CAF50" decimals={1} sub="All channels / ad spend" />
+              <MetricCard value={53.51} label="Total Ad Spend" prefix="$" color="#5DADE2" decimals={2} sub="of $700 budget" />
+              <MetricCard value={33} label="Azalea White Sold" color="#D4A017" sub="55% of all units" />
+              <MetricCard value={72} label="Georgia Order %" suffix="%" sub="43 of 60 orders" />
+            </div>
+
+            {/* REVENUE TIMELINE */}
+            <SectionTitle icon="📈" title="Revenue Timeline" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>Daily Revenue</h2>
+            <p style={{ fontSize: 14, color: "#777", marginBottom: 20 }}>Email blast March 24, Meta ads March 30. Each channel layered on top.</p>
+
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px 12px" }}>
+              <ResponsiveContainer width="100%" height={320}>
+                <BarChart data={revenueData} barSize={36}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" />
+                  <XAxis dataKey="day" tick={{ fill: "#666", fontSize: 12 }} axisLine={{ stroke: "#222" }} />
+                  <YAxis tick={{ fill: "#666", fontSize: 12 }} axisLine={{ stroke: "#222" }} tickFormatter={v => "$" + v} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="revenue" name="Revenue" radius={[6, 6, 0, 0]}>
+                    {revenueData.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <div style={{ display: "flex", justifyContent: "center", gap: 20, fontSize: 11, color: "#555", paddingBottom: 8 }}>
+                <span><span style={{ color: "#4CAF50" }}>■</span> Email-driven</span>
+                <span><span style={{ color: "#D4A017" }}>■</span> Ad launch day</span>
+                <span><span style={{ color: "#5DADE2" }}>■</span> Multi-channel</span>
+              </div>
+            </div>
+
+            {/* Cumulative Area */}
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px 12px", marginTop: 16 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#888", marginBottom: 16 }}>Cumulative Revenue</div>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={cumulativeData}>
+                  <defs>
+                    <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#4CAF50" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#4CAF50" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" />
+                  <XAxis dataKey="day" tick={{ fill: "#666", fontSize: 11 }} axisLine={{ stroke: "#222" }} />
+                  <YAxis tick={{ fill: "#666", fontSize: 11 }} axisLine={{ stroke: "#222" }} tickFormatter={v => "$" + v} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area type="monotone" dataKey="cumulative" name="Cumulative Revenue" stroke="#4CAF50" strokeWidth={2} fill="url(#colorRev)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+
+            <InsightBox title="📈 PACE" type="green">
+              Revenue averaged <strong style={{ color: "#ccc" }}>~$425/day</strong>. On track for <strong style={{ color: "#4CAF50" }}>~$6,000 by April 12</strong>. Masters Week (Apr 6–12) could push this higher.
+            </InsightBox>
+
+            {/* EMAIL CAMPAIGN */}
+            <SectionTitle icon="📧" title="Email Campaign" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>Georgia Collection Launch Email</h2>
+            <p style={{ fontSize: 14, color: "#777", marginBottom: 20 }}>Sent March 24 via Klaviyo. Local timezone delivery (7 PM per recipient). Best-performing email in B&F history.</p>
+
+            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+              <MetricCard value={4228} label="Recipients" color="#5DADE2" sub="Largest B&F send ever" />
+              <MetricCard value={47.8} label="Open Rate %" suffix="%" color="#4CAF50" decimals={1} sub="6x above 2025 avg (7.8%)" />
+              <MetricCard value={85} label="Unique Clicks" sub="2.01% click rate" />
+              <MetricCard value={2048} label="Est. Revenue" prefix="$" color="#4CAF50" sub="$0.49 per recipient" />
+            </div>
+
+            {/* Open rate comparison chart */}
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px 16px", marginBottom: 16 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#888", marginBottom: 16 }}>Open Rate Comparison</div>
+              <ResponsiveContainer width="100%" height={140}>
+                <BarChart data={[
+                  { name: "B&F 2025 Avg", rate: 7.8, fill: "#e57373" },
+                  { name: "Industry (Golf/DTC)", rate: 40, fill: "#555" },
+                  { name: "Georgia Email", rate: 47.8, fill: "#4CAF50" },
+                ]} layout="vertical" barSize={28}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" horizontal={false} />
+                  <XAxis type="number" tick={{ fill: "#666", fontSize: 11 }} axisLine={{ stroke: "#222" }} domain={[0, 55]} tickFormatter={v => v + "%"} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: "#888", fontSize: 12 }} axisLine={false} width={130} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="rate" name="Open Rate" radius={[0, 6, 6, 0]}>
+                    {[
+                      { fill: "#e57373" },
+                      { fill: "#555" },
+                      { fill: "#4CAF50" },
+                    ].map((d, i) => <Cell key={i} fill={d.fill} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <InsightBox title="💡 WHY 6x HIGHER OPEN RATE" type="gold">
+              First B&F campaign to use <strong style={{ color: "#ccc" }}>local timezone delivery</strong>. Combined with "new collection drop" urgency and 5 weeks of list warm-up.
+            </InsightBox>
+            <InsightBox title="⚠️ CTOR NEEDS WORK" type="red">
+              47.8% opened but only 4.2% of openers clicked (CTOR). Historical average is 18.9%. Improve with bigger CTAs, direct product links. Send a <strong style={{ color: "#ccc" }}>"Selling Fast" follow-up</strong> to 2,022 openers.
+            </InsightBox>
+
+            {/* META AD CAMPAIGN */}
+            <SectionTitle icon="📱" title="Meta Ad Campaign" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>Georgia Carousel Ads</h2>
+            <p style={{ fontSize: 14, color: "#777", marginBottom: 20 }}>Three carousel ads on Facebook + Instagram. $50/day. Purchase-optimized. Running ~28 hours.</p>
+
+            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+              <MetricCard value={53.51} label="Ad Spend" prefix="$" color="#5DADE2" decimals={2} />
+              <MetricCard value={3.20} label="True ROAS" suffix="x" color="#4CAF50" decimals={2} sub="+122% vs 2025" />
+              <MetricCard value={13.38} label="Cost Per Sale" prefix="$" color="#4CAF50" decimals={2} sub="\u221255% vs 2025" />
+              <MetricCard value={2.67} label="CTR %" suffix="%" color="#4CAF50" decimals={2} sub="+74% vs 2025" />
+            </div>
+
+            {/* Improvement chart */}
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px", marginBottom: 16 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#888", marginBottom: 16 }}>Performance vs B&F 2025 Averages</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+                {improvementData.map(d => (
+                  <div key={d.metric} style={{ padding: "12px 0" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                      <span style={{ fontSize: 13, color: "#888" }}>{d.metric}</span>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: "#4CAF50" }}>{d.change}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 10, color: "#555", marginBottom: 2 }}>2025</div>
+                        <div style={{ height: 24, background: "#1a1a1a", borderRadius: 4, overflow: "hidden" }}>
+                          <div style={{ height: "100%", width: (d.old / Math.max(d.old, d.now)) * 100 + "%", background: "linear-gradient(90deg, #4a1a1a, #e57373)", borderRadius: 4, display: "flex", alignItems: "center", paddingLeft: 8, fontSize: 11, fontWeight: 600, color: "#fff" }}>
+                            {d.unit === "$" ? "$" + d.old : d.old + d.unit}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 10, color: "#555", marginBottom: 2 }}>Now</div>
+                        <div style={{ height: 24, background: "#1a1a1a", borderRadius: 4, overflow: "hidden" }}>
+                          <div style={{ height: "100%", width: (d.now / Math.max(d.old, d.now)) * 100 + "%", background: "linear-gradient(90deg, #1a3a0a, #4CAF50)", borderRadius: 4, display: "flex", alignItems: "center", paddingLeft: 8, fontSize: 11, fontWeight: 600, color: "#fff" }}>
+                            {d.unit === "$" ? "$" + d.now : d.now + d.unit}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Ad comparison */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 16 }}>
+              {adComparison.map((ad, i) => (
+                <div key={ad.name} style={{ background: i === 0 ? "#0d1a0a" : "#111", border: "1px solid " + (i === 0 ? "#2d5016" : "#1e1e1e"), borderRadius: 12, padding: 20 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: i === 0 ? "#4CAF50" : "#ccc", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
+                    "{ad.name}"
+                    {i === 0 && <span style={{ background: "#1a3a0a", color: "#4CAF50", fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 10, border: "1px solid #2d5016" }}>WINNER</span>}
+                  </div>
+                  {[
+                    ["Budget", ad.pctSpend + "%"],
+                    ["Impressions", ad.impressions.toLocaleString()],
+                    ["CTR", ad.ctr + "%"],
+                    ["Purchases", ad.purchases],
+                    ["ROAS", ad.roas > 0 ? ad.roas + "x" : "\u2014"],
+                  ].map(([k, v]) => (
+                    <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid #1a1a1a", fontSize: 13 }}>
+                      <span style={{ color: "#555" }}>{k}</span>
+                      <span style={{ color: (k === "Purchases" && v > 0) || (k === "ROAS" && v !== "\u2014") ? "#4CAF50" : "#ccc", fontWeight: 600 }}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Platform + Audience */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+              <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#888", marginBottom: 12 }}>Platform</div>
+                {[{ name: "Instagram", pct: 66, spend: "$35.38", roas: "2.52x" }, { name: "Facebook", pct: 34, spend: "$18.13", roas: "2.42x" }].map(p => (
+                  <div key={p.name} style={{ marginBottom: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                      <span style={{ color: "#999" }}>{p.name} — {p.spend}</span>
+                      <span style={{ color: "#4CAF50", fontWeight: 600 }}>{p.roas}</span>
+                    </div>
+                    <div style={{ height: 20, background: "#1a1a1a", borderRadius: 4, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: p.pct + "%", background: "linear-gradient(90deg, #1a3a5a, #5DADE2)", borderRadius: 4, display: "flex", alignItems: "center", paddingLeft: 8, fontSize: 11, color: "#fff", fontWeight: 600 }}>{p.pct}%</div>
+                    </div>
+                  </div>
+                ))}
+                <div style={{ fontSize: 11, color: "#444", marginTop: 8 }}>97% of purchases on mobile</div>
+              </div>
+              <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: 20 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#888", marginBottom: 12 }}>Top Buyer Segment</div>
+                {[{ name: "Males 35\u201344", pct: 45, roas: "3.71x", winner: true }, { name: "Males 25\u201334", pct: 26, roas: "\u2014" }, { name: "Males 45\u201354", pct: 19, roas: "\u2014" }].map(s => (
+                  <div key={s.name} style={{ marginBottom: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                      <span style={{ color: s.winner ? "#4CAF50" : "#999", fontWeight: s.winner ? 700 : 400 }}>{s.name}</span>
+                      <span style={{ color: s.winner ? "#4CAF50" : "#555", fontWeight: 600 }}>{s.roas}</span>
+                    </div>
+                    <div style={{ height: 20, background: "#1a1a1a", borderRadius: 4, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: (s.pct / 45) * 100 + "%", background: s.winner ? "linear-gradient(90deg, #1a3a0a, #4CAF50)" : "linear-gradient(90deg, #222, #444)", borderRadius: 4, display: "flex", alignItems: "center", paddingLeft: 8, fontSize: 11, color: "#fff", fontWeight: 600 }}>{s.pct}%</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* FORENSIC ATTRIBUTION */}
+            <SectionTitle icon="🔍" title="Forensic Attribution" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>What Meta Missed</h2>
+            <p style={{ fontSize: 14, color: "#777", marginBottom: 16 }}>Manual investigation of all 12 orders using Shopify UTMs, Klaviyo events, and referring URLs.</p>
+
+            <InsightBox title="💡 WHY META UNDERREPORTS" type="gold">
+              iOS privacy, cross-device gaps, and indirect paths (see ad → Google → buy) cause ~15–30% of conversions to go untracked. Our analysis found <strong style={{ color: "#D4A017" }}>22% underreporting</strong>.
+            </InsightBox>
+
+            {/* Meta vs Manual side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, margin: "16px 0" }}>
+              <div style={{ background: "#1a0f0f", border: "1px solid #4a1a1a", borderRadius: 12, padding: 24, textAlign: "center" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#e57373", letterSpacing: "0.1em", marginBottom: 12 }}>META REPORTED</div>
+                <div style={{ fontSize: 48, fontWeight: 800, color: "#e57373" }}>3</div>
+                <div style={{ fontSize: 13, color: "#666" }}>purchases</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#e57373", marginTop: 8 }}>$132.93</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#e57373", marginTop: 4 }}>2.48x ROAS</div>
+              </div>
+              <div style={{ background: "#0d1a0a", border: "1px solid #2d5016", borderRadius: 12, padding: 24, textAlign: "center" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#4CAF50", letterSpacing: "0.1em", marginBottom: 12 }}>MANUALLY VERIFIED</div>
+                <div style={{ fontSize: 48, fontWeight: 800, color: "#4CAF50" }}>4</div>
+                <div style={{ fontSize: 13, color: "#666" }}>purchases</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#4CAF50", marginTop: 8 }}>$171.06</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#4CAF50", marginTop: 4 }}>3.20x ROAS</div>
+              </div>
+            </div>
+
+            {/* Attribution table */}
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ background: "#0d0d0d" }}>
+                      {["Order", "Customer", "Revenue", "Products", "Source"].map(h => (
+                        <th key={h} style={{ padding: "12px 14px", textAlign: "left", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#555", borderBottom: "1px solid #222", textTransform: "uppercase" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attributionOrders.map(o => (
+                      <tr key={o.id} style={{ background: o.type === "ad" ? "#0a1a0a" : "transparent" }}>
+                        <td style={{ padding: "10px 14px", borderBottom: "1px solid #161616", fontWeight: 700, color: "#fff" }}>{o.id}</td>
+                        <td style={{ padding: "10px 14px", borderBottom: "1px solid #161616", color: "#bbb" }}>{o.name}</td>
+                        <td style={{ padding: "10px 14px", borderBottom: "1px solid #161616", color: o.type === "email" ? "#D4A017" : "#bbb", fontWeight: o.type === "email" ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>{o.rev}</td>
+                        <td style={{ padding: "10px 14px", borderBottom: "1px solid #161616", color: "#888", fontSize: 12 }}>{o.product}</td>
+                        <td style={{ padding: "10px 14px", borderBottom: "1px solid #161616" }}>
+                          <span style={{ color: o.type === "ad" ? "#4CAF50" : o.type === "email" ? "#5DADE2" : "#666", fontWeight: o.type === "ad" ? 700 : 400 }}>
+                            {o.type === "ad" ? "✅ " : ""}{o.source}
+                          </span>
+                          {o.detail && <span style={{ color: "#444", fontSize: 11, marginLeft: 6 }}> — {o.detail}</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* PRODUCTS */}
+            <SectionTitle icon="🏷️" title="Products" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>What's Selling</h2>
+            <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: 12, padding: "24px 20px 12px", marginTop: 16 }}>
+              <ResponsiveContainer width="100%" height={320}>
+                <BarChart data={productData} layout="vertical" barSize={22}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" horizontal={false} />
+                  <XAxis type="number" tick={{ fill: "#666", fontSize: 11 }} axisLine={{ stroke: "#222" }} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: "#888", fontSize: 12 }} axisLine={false} width={110} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="units" name="Units Sold" radius={[0, 6, 6, 0]}>
+                    {productData.map((d, i) => <Cell key={i} fill={i === 0 ? "#4CAF50" : i === 1 ? "#5DADE2" : "#333"} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <InsightBox title="⭐ AZALEA WHITE: CHECK INVENTORY" type="gold">
+              33 sold in 7 days (~4.7/day). Stock could deplete before April 12. This hat should be the <strong style={{ color: "#ccc" }}>hero in all future marketing</strong>.
+            </InsightBox>
+
+            {/* CHANNELS */}
+            <SectionTitle icon="📡" title="Channel Attribution" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>Where Sales Came From</h2>
+
+            <div style={{ display: "flex", gap: 24, alignItems: "center", margin: "24px 0" }}>
+              <div style={{ width: 220, flexShrink: 0 }}>
+                <ResponsiveContainer width="100%" height={220}>
+                  <PieChart>
+                    <Pie data={channelData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={3} dataKey="value">
+                      {channelData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                    </Pie>
+                    <Tooltip formatter={v => "$" + v.toLocaleString()} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ flex: 1 }}>
+                {channelData.map(ch => (
+                  <div key={ch.name} style={{ display: "flex", alignItems: "center", padding: "8px 0", borderBottom: "1px solid #161616" }}>
+                    <div style={{ width: 10, height: 10, borderRadius: "50%", background: ch.color, marginRight: 12, flexShrink: 0 }} />
+                    <span style={{ flex: 1, fontSize: 14, color: "#999" }}>{ch.name}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: "#ccc", marginRight: 12 }}>{"$" + ch.value.toLocaleString()}</span>
+                    <span style={{ fontSize: 12, color: "#555", width: 50, textAlign: "right" }}>{ch.orders} orders</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <InsightBox title="💡 THE MULTI-CHANNEL FLYWHEEL" type="green">
+              Email → Ads → Instagram → Google Shopping. Each channel reinforced the others. No single channel alone would have generated $2,978. <strong style={{ color: "#ccc" }}>Replicate this playbook for every future launch.</strong>
+            </InsightBox>
+
+            {/* INSIGHTS */}
+            <SectionTitle icon="💡" title="Key Insights" />
+            {[
+              { t: "Email is the engine, ads are the amplifier", d: "Email generated ~$2,048 (69% of revenue) at zero cost. Ads added $171. Always lead with email, then layer ads.", type: "green" },
+              { t: "Georgia residents buy Georgia products", d: "Orders from Macon, Atlanta, Woodstock, Bonaire, Acworth, Warner Robins. The state-themed collection resonates deeply with in-state golfers.", type: "green" },
+              { t: "Carousel ads outperform by 74%", d: "2.67% CTR vs 1.53% historical. This format should be default for all future campaigns.", type: "green" },
+              { t: '"The Drop" copy angle wins', d: 'Urgency + specificity ("just dropped\u2026 8 hats. 2 tees. 1 tumbler") beat seasonal and construction angles.', type: "green" },
+              { t: "Meta underreports by ~22%", d: "Manual attribution found 4 purchases vs Meta's 3. Always assume actual impact is 15\u201325% higher.", type: "gold" },
+              { t: "Local timezone email = game changer", d: "47.8% open rate vs 7.8% average. Use it for every future campaign \u2014 it's free.", type: "green" },
+            ].map((ins, i) => <InsightBox key={i} title={(i + 1) + ". " + ins.t.toUpperCase()} type={ins.type}>{ins.d}</InsightBox>)}
+
+            {/* PROJECTIONS */}
+            <SectionTitle icon="🔮" title="Projections" />
+            <h2 style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginBottom: 6 }}>What to Expect — Next 12 Days</h2>
+
+            <div style={{ position: "relative", paddingLeft: 24, margin: "24px 0" }}>
+              <div style={{ position: "absolute", left: 7, top: 0, bottom: 0, width: 2, background: "#222" }} />
+              {[
+                { date: "Days 2\u20134 (Apr 1\u20133)", text: "Ad spend ramps to full $50/day. Currently at $27/day. Expect $40\u201350/day by day 3\u20134.", active: true },
+                { date: "Days 5\u20137 (Apr 4\u20136)", text: "Learning phase exits. Algorithm optimizes aggressively. CPA drops, ROAS climbs.", active: true },
+                { date: "Days 7\u201310 (Apr 6\u20139) \u2014 MASTERS WEEK ⭐", text: "Peak golf attention nationally. Highest impression volume. Best conversion rates. Georgia Collection is perfectly positioned.", gold: true },
+                { date: "Days 11\u201314 (Apr 10\u201312)", text: "Final stretch. Extend campaign or increase budget if ROAS stays above 2x. Monitor for ad fatigue.", active: false },
+              ].map((t, i) => (
+                <div key={i} style={{ position: "relative", paddingBottom: 24, paddingLeft: 0 }}>
+                  <div style={{ position: "absolute", left: -21, top: 6, width: 12, height: 12, borderRadius: "50%", background: t.gold ? "#D4A017" : t.active ? "#4CAF50" : "#333", border: "2px solid #0a0a0a" }} />
+                  <div style={{ fontSize: 12, fontWeight: 700, color: t.gold ? "#D4A017" : t.active ? "#6b8f4a" : "#555" }}>{t.date}</div>
+                  <div style={{ fontSize: 14, color: "#999", marginTop: 4 }}>{t.text}</div>
+                </div>
+              ))}
+            </div>
+
+            <h3 style={{ fontSize: 16, fontWeight: 600, color: "#ccc", marginTop: 24, marginBottom: 12 }}>Revenue Projections by April 12</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+              {[
+                { label: "Conservative", value: "$5,000\u2013$5,500", sub: "Current pace", expected: false },
+                { label: "Expected", value: "$6,000\u2013$7,000", sub: "Ramp + Masters boost", expected: true },
+                { label: "Optimistic", value: "$7,500\u2013$9,000", sub: "Strong Masters Week", expected: false },
+              ].map(p => (
+                <div key={p.label} style={{ background: p.expected ? "#0d1a0a" : "#111", border: "1px solid " + (p.expected ? "#2d5016" : "#1e1e1e"), borderRadius: 12, padding: 24, textAlign: "center" }}>
+                  <div style={{ fontSize: 11, color: "#555", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>{p.label}</div>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: p.expected ? "#4CAF50" : "#ccc" }}>{p.value}</div>
+                  <div style={{ fontSize: 12, color: "#444", marginTop: 4 }}>{p.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* ACTIONS */}
+            <SectionTitle icon="✅" title="Recommended Actions" />
+            <InsightBox title="🔴 CHECK AZALEA WHITE INVENTORY" type="red">33 sold in 7 days. Stock could deplete before April 12. Reorder or shift focus to Peach Sky.</InsightBox>
+            <InsightBox title="📧 SEND FOLLOW-UP EMAIL" type="gold">Target the 2,022 openers who haven't bought. "Selling Fast" messaging. High conversion potential.</InsightBox>
+            <InsightBox title="⏸️ DON'T TOUCH ADS FOR 5 DAYS" type="green">Algorithm in learning phase (3/50 events). Changes reset the counter. Next check: April 3.</InsightBox>
+            <InsightBox title="📈 PLAN MASTERS WEEK BUDGET" type="gold">Increase to $75–100/day during Apr 6–12 if ROAS stays above 2x. Peak golf attention window.</InsightBox>
+            <InsightBox title="🔄 REPLICATE THE PLAYBOOK" type="green">Email first → Carousel ads → Organic social. Use for Tennessee, July 4th, and all future drops.</InsightBox>
+
+            {/* FOOTER */}
+            <div style={{ textAlign: "center", padding: "40px 0", marginTop: 48, borderTop: "1px solid #1a1a1a" }}>
+              <div style={{ fontSize: 16, color: "#4CAF50", fontWeight: 700 }}>The Georgia Collection is performing.</div>
+              <div style={{ fontSize: 14, color: "#666", marginTop: 4 }}>$2,978 in 7 days · 60 orders · Campaign active · Masters week coming</div>
+              <div style={{ fontSize: 12, color: "#333", marginTop: 12 }}>Confidential · Prepared by Suleiman Sethi · March 31, 2026</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PasswordGate({ children }) {
+      const [authenticated, setAuthenticated] = useState(false);
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (password === 'BrawnFox2026') {
+          setAuthenticated(true);
+          sessionStorage.setItem('bf-auth', 'true');
+        } else {
+          setError(true);
+          setTimeout(() => setError(false), 2000);
+        }
+      };
+
+      useEffect(() => {
+        if (sessionStorage.getItem('bf-auth') === 'true') {
+          setAuthenticated(true);
+        }
+      }, []);
+
+      if (authenticated) return children;
+
+      return (
+        <div style={{
+          fontFamily: "'Inter', -apple-system, sans-serif",
+          background: "#0a0a0a",
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}>
+          <div style={{ textAlign: "center", maxWidth: 360, padding: "0 24px" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.3em", color: "#6b8f4a", marginBottom: 10 }}>BRAWN & FOX</div>
+            <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: "0 0 6px" }}>Georgia Collection</h1>
+            <div style={{ fontSize: 14, color: "#666", marginBottom: 32 }}>Performance Report</div>
+            <form onSubmit={handleSubmit}>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                autoFocus
+                style={{
+                  width: "100%",
+                  padding: "14px 16px",
+                  background: "#111",
+                  border: error ? "1px solid #e57373" : "1px solid #1e1e1e",
+                  borderRadius: 8,
+                  color: "#fff",
+                  fontSize: 15,
+                  fontFamily: "'Inter', sans-serif",
+                  outline: "none",
+                  marginBottom: 12,
+                  transition: "border-color 0.2s",
+                }}
+              />
+              <button
+                type="submit"
+                style={{
+                  width: "100%",
+                  padding: "14px 16px",
+                  background: "#4CAF50",
+                  border: "none",
+                  borderRadius: 8,
+                  color: "#fff",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  fontFamily: "'Inter', sans-serif",
+                  cursor: "pointer",
+                  transition: "background 0.2s",
+                }}
+                onMouseOver={(e) => e.target.style.background = "#45a049"}
+                onMouseOut={(e) => e.target.style.background = "#4CAF50"}
+              >
+                View Report
+              </button>
+            </form>
+            {error && (
+              <div style={{ color: "#e57373", fontSize: 13, marginTop: 12, fontWeight: 500 }}>
+                Incorrect password
+              </div>
+            )}
+            <div style={{ fontSize: 11, color: "#333", marginTop: 24 }}>Confidential · Brawn & Fox</div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(
+      React.createElement(PasswordGate, null,
+        React.createElement(Dashboard)
+      )
+    );
+  </script>
+</body>
+</html>
